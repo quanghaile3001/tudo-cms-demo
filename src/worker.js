@@ -183,7 +183,7 @@ function toPublic(r) {
   }
   let body = r.bytes;
   if (html && body.length) {
-    body = enc.encode(dec.decode(body).replace(ATTR, `$1${PREFIX}/`).replace('</head>', `<script src="${BASE}frame.js"></script></head>`));
+    body = enc.encode(dec.decode(body).replace(ATTR, `$1${PREFIX}/`).replace('</head>', `<script src="${BASE}frame.js${self.location.search}"></script></head>`));
   }
   return { status: r.httpStatusCode, headers: out, body };
 }

@@ -37,7 +37,7 @@ async function findLeader() {
   return null;
 }
 
-const page = (title, text) => new Response(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title></head><body style="font:16px/1.6 system-ui;max-width:32em;margin:15vh auto;padding:0 20px"><h1 style="font-size:22px">${title}</h1><p>${text}</p><p><a href="${BASE}" target="_blank">Mở bản demo</a></p></body></html>`, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+const page = (title, text, wait = '') => new Response(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${wait}<title>${title}</title></head><body style="font:16px/1.6 system-ui;max-width:32em;margin:15vh auto;padding:0 20px"><h1 style="font-size:22px">${title}</h1><p>${text}</p><p><a href="${BASE}" target="_blank">Mở bản demo</a></p></body></html>`, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 
 async function answer(request, path) {
   const nav = request.mode === 'navigate';
@@ -47,7 +47,7 @@ async function answer(request, path) {
     if (!nav) return new Response('Bản demo chưa mở', { status: 503 });
     if (body) return page('Chưa lưu được', 'Tab demo chính đã đóng nên phần vừa bấm lưu chưa được ghi lại. Bạn mở lại bản demo, rồi quay về tab này và tải lại trang để gửi lần nữa.');
     if (!(await shells()).length) return Response.redirect(BASE + '?go=' + encodeURIComponent(path), 302);
-    return page('Bản demo chưa trả lời', 'Bạn chờ vài giây rồi tải lại trang.');
+    return page('Bản demo chưa trả lời', 'Trang sẽ tự nối lại sau vài giây.', '<meta http-equiv="refresh" content="3">');
   }
   const headers = Object.fromEntries(request.headers);
   if (request.referrer && request.referrer !== 'about:client') headers.referer = request.referrer;

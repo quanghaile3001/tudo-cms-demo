@@ -42,7 +42,7 @@ dlg.addEventListener('click', (e) => {
 });
 
 function startPhp() {
-  worker = new Worker(BASE + 'php/worker.js?v=f215dd2918');
+  worker = new Worker(BASE + 'php/worker.js?v=ea7d2c1ced');
   return new Promise((ok, no) => {
     worker.onerror = () => { if (live) return; fail('Chưa mở được bản demo', 'Trình duyệt này không chạy được. Bạn thử Chrome, Edge hoặc Safari bản mới.'); no(new Error('worker')); };
     worker.onmessage = ({ data }) => {

@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;height:100dvh;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#15264f;background:#fff}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f8a810;outline-offset:2px}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:#15264f;color:#fff;font-size:14px}
+header p{margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header span{color:#c6cddb;margin-left:8px}
+nav{display:flex;gap:6px;flex:none}
+nav button{min-height:36px;padding:4px 12px;border:1px solid #5a6b9a;border-radius:8px;background:none;color:#fff}
+nav button:hover{background:#203878}
+nav button[aria-pressed=true]{background:#fff;color:#15264f;border-color:#fff;font-weight:600}
+body:not(.on) nav{visibility:hidden}
+main{flex:1;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#fff}
+#load h1{margin:8px 0 0;font-size:22px}
+#load p{margin:0;max-width:46ch;color:#4a5468}
+#load.bad progress{display:none}
+progress{width:min(320px,80vw);height:10px;accent-color:#203878}
+#load button,.main{min-height:44px;padding:8px 20px;border:0;border-radius:8px;background:#203878;color:#fff;font-weight:600}
+dialog{width:min(520px,calc(100vw - 24px));border:0;border-radius:14px;padding:22px;color:inherit}
+dialog::backdrop{background:rgba(20,25,40,.55)}
+dialog h2{margin:0 0 6px;font-size:20px}
+dialog p{margin:0 0 14px;color:#4a5468}
+dialog code{color:#15264f;font-weight:600;user-select:all;overflow-wrap:anywhere}
+dialog ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+dialog li button{width:100%;text-align:left;padding:10px 14px;border:1px solid #d5dae4;border-radius:10px;background:#fff;color:inherit}
+dialog li button:hover{border-color:#203878}
+dialog li b,dialog li small{display:block}
+dialog li small{color:#4a5468;font-size:14px;overflow-wrap:anywhere}
+dialog footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+#load .plain{background:none;color:inherit;text-decoration:underline}
+#reset{min-height:44px;padding:8px 14px;border:1px solid #d5dae4;border-radius:8px;background:#fff;color:inherit}
+@media (max-width:640px){header{padding:6px 8px}header span{display:none}nav button{padding:4px 9px;font-size:13px}}

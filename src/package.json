@@ -1,0 +1,13 @@
+{
+  "name": "tudo-cms-demo-build",
+  "private": true,
+  "description": "Cong cu dung ban demo CMS TUDO chay bang PHP trong trinh duyet",
+  "license": "GPL-2.0-or-later",
+  "dependencies": {
+    "@php-wasm/universal": "3.1.72",
+    "@php-wasm/web-8-4": "3.1.72"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

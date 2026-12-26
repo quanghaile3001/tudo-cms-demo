@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TUDO EDU | Bản demo website và trang quản trị</title>
+<meta name="description" content="Bản dùng thử website và trang quản trị TUDO EDU với dữ liệu mẫu.">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="demo.css?v=85a30f6ff7">
+</head>
+<body>
+<header>
+  <p><b>Bản demo</b> <span>Dữ liệu mẫu, thay đổi chỉ lưu trên máy bạn</span></p>
+  <nav aria-label="Bản demo">
+    <button id="go-web" type="button" aria-pressed="false">Website</button>
+    <button id="go-admin" type="button" aria-pressed="false">Trang quản trị</button>
+    <button id="open-acc" type="button">Tài khoản</button>
+  </nav>
+</header>
+<main>
+  <iframe id="web" name="web" title="Website và trang quản trị TUDO EDU"></iframe>
+  <section id="load" role="status">
+    <img src="logo.png" alt="TUDO EDU" height="56">
+    <h1>Đang mở bản demo</h1>
+    <progress id="bar" max="100" value="0" aria-label="Tiến độ tải"></progress>
+    <p id="note">Đang chuẩn bị</p>
+    <button id="retry" type="button" hidden>Tải lại</button>
+    <button id="clean" type="button" class="plain" hidden>Xóa thay đổi đã lưu và mở lại</button>
+  </section>
+</main>
+<dialog id="acc" aria-labelledby="acc-t">
+  <h2 id="acc-t">Tài khoản dùng thử</h2>
+  <p>Bấm một vai trò để vào ngay, hoặc tự nhập ở trang đăng nhập. Mật khẩu chung: <code>DungThu2026</code></p>
+  <ul><li><button type="button" data-role="quantri"><b>Quản trị</b><small>Thấy và làm được mọi thứ. Email: quantri@tudo.test</small></button></li><li><button type="button" data-role="bientap"><b>Biên tập</b><small>Viết bài, sửa nội dung và SEO. Email: bientap@tudo.test</small></button></li><li><button type="button" data-role="tuvan"><b>Tư vấn</b><small>Chăm sóc khách, ghi danh, thu học phí. Email: tuvan@tudo.test</small></button></li></ul>
+  <p>Bạn cứ thêm, sửa, xóa thoải mái. Không ai khác thấy thay đổi của bạn, và bản demo không gửi email hay tin nhắn ra ngoài.</p>
+  <footer><button id="reset" type="button">Đặt lại dữ liệu mẫu</button><button type="button" class="main">Đóng</button></footer>
+</dialog>
+<noscript>Bản demo cần bật JavaScript.</noscript>
+<script src="shell.js?v=85a30f6ff7"></script>
+</body>
+</html>

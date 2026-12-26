@@ -11,7 +11,7 @@ const ROOT = '/www', PUB = ROOT + '/public', STORE = ROOT + '/storage', DB = STO
 const KEEP = [STORE, PUB + '/uploads'];                     // những thư mục CMS ghi vào
 const MIME = { js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', svg: 'image/svg+xml', ico: 'image/x-icon', txt: 'text/plain; charset=utf-8' };
 
-let php, bundle, cookies = {}, saved = new Map(), requests = 0;
+let php, bundle, cookies = {}, saved = new Map(), touched = false, times = {}; // times: giờ tạo của các bản sao lưu
 
 /* ---------- Lưu trong trình duyệt ---------- */
 let idb = null;
@@ -29,8 +29,10 @@ async function readStore() {
   const [keys, vals] = await Promise.all([wait(s.getAllKeys()), wait(s.getAll())]);
   const m = new Map(keys.map((k, i) => [k, vals[i]]));
   const meta = m.get('meta'); m.delete('meta');
-  return meta && meta.version === bundle.version && m.has(DB) ? { meta, files: m } : null;
+  // Chưa sửa gì mà mở lại vào ngày khác thì lấy dữ liệu mẫu mới, để ngày tháng luôn gần hôm nay
+  return meta && meta.version === bundle.version && m.has(DB) && (meta.touched || meta.day === today()) ? { meta, files: m } : null;
 }
+const today = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 function* walk(dir) {
   if (!php.isDir(dir)) return;
   for (const n of php.listFiles(dir)) {
@@ -41,22 +43,24 @@ function* walk(dir) {
 const same = (a, b) => { if (!a || a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
 /** Chép mọi file đã đổi sang IndexedDB trong một lần ghi, nên tắt máy giữa chừng cũng không có dữ liệu dở dang. */
 async function persist() {
-  if (!idb) return;
+  if (!idb || php.isFile(DB + '-journal')) return; // đang ghi dở thì giữ bản tốt gần nhất
   const now = new Set(), put = [];
   for (const dir of KEEP) for (const p of walk(dir)) {
     if (p.endsWith('-journal')) continue;
     now.add(p);
     const b = php.readFileAsBuffer(p);
+    if (p.startsWith(STORE + '/backups/')) times[p] ??= Math.floor(Date.now() / 1000);
     if (!same(saved.get(p), b)) put.push([p, b.slice()]);
   }
   const gone = [...saved.keys()].filter((p) => !now.has(p));
-  const meta = JSON.stringify(cookies);
+  for (const p of gone) delete times[p];
+  const meta = JSON.stringify([cookies, touched]);
   if (!put.length && !gone.length && meta === persist.meta) return;
   try {
     const t = idb.transaction('files', 'readwrite'), s = t.objectStore('files');
     for (const [p, b] of put) s.put(b, p);
     for (const p of gone) s.delete(p);
-    s.put({ version: bundle.version, cookies }, 'meta');
+    s.put({ version: bundle.version, cookies, touched, times, day: today() }, 'meta');
     await new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); });
     for (const [p, b] of put) saved.set(p, b);
     for (const p of gone) saved.delete(p);
@@ -113,7 +117,9 @@ async function boot() {
   if (old) {
     for (const [p, b] of old.files) put(p, b);
     php.mkdirTree(STORE + '/logs'); php.mkdirTree(STORE + '/sessions');
-    saved = old.files; cookies = old.meta.cookies || {}; persist.meta = JSON.stringify(cookies);
+    saved = old.files; cookies = old.meta.cookies || {}; touched = !!old.meta.touched; times = old.meta.times || {};
+    persist.meta = JSON.stringify([cookies, touched]);
+    await php.run({ scriptPath: '/demo/touch.php', $_SERVER: { DEMO_TIMES: JSON.stringify(times) } });
   } else {
     if (idb) await wait(idb.transaction('files', 'readwrite').objectStore('files').clear()).catch(() => {});
     await seedFiles(); await persist();
@@ -188,19 +194,27 @@ const field = (html, name) => (html.match(new RegExp(`<input[^>]*name="${name}"[
 /** Các nút trên thanh demo. Đăng nhập nhanh vẫn đi qua đúng form đăng nhập của CMS. */
 async function demoAction(path) {
   if (path === '/__demo/dat-lai') {
-    wipe(); cookies = {}; saved = new Map(); persist.meta = '';
+    wipe(); cookies = {}; saved = new Map(); persist.meta = ''; touched = false; times = {};
     if (idb) await wait(idb.transaction('files', 'readwrite').objectStore('files').clear()).catch(() => {});
     await seedFiles(); await persist();
     return go('/');
   }
   const role = path.match(/^\/__demo\/dang-nhap\/(\w+)$/)?.[1], acc = role && bundle.accounts[role];
   if (!acc) return go('/');
-  delete cookies.tudo_admin;
-  const page = await run('GET', '/quan-tri/dang-nhap', {}, null);
-  const form = new URLSearchParams({ _csrf: field(page.text, '_csrf'), email: acc.email, password: bundle.password });
-  const r = await run('POST', '/quan-tri/dang-nhap', { 'content-type': 'application/x-www-form-urlencoded' }, enc.encode(form.toString()));
+  const login = async () => {
+    delete cookies.tudo_admin;
+    const page = await run('GET', '/quan-tri/dang-nhap', {}, null);
+    const form = new URLSearchParams({ _csrf: field(page.text, '_csrf'), email: acc.email, password: bundle.password });
+    return run('POST', '/quan-tri/dang-nhap', { 'content-type': 'application/x-www-form-urlencoded' }, enc.encode(form.toString()));
+  };
+  const ok = (r) => r.httpStatusCode >= 300 && r.httpStatusCode < 400;
+  let r = await login();
+  if (!ok(r)) {
+    await php.run({ scriptPath: '/demo/restore-user.php', $_SERVER: { DEMO_EMAIL: acc.email, DEMO_NAME: acc.name, DEMO_ROLE: acc.role, DEMO_PASSWORD: bundle.password } });
+    r = await login();
+  }
   await persist();
-  return r.httpStatusCode >= 300 && r.httpStatusCode < 400 ? go('/quan-tri') : toPublic(r);
+  return ok(r) ? go('/quan-tri') : toPublic(r);
 }
 
 async function handle({ method, url, headers, body }) {
@@ -208,7 +222,7 @@ async function handle({ method, url, headers, body }) {
   if (path.startsWith('/__demo/')) return demoAction(path);
   if (method === 'GET' || method === 'HEAD') { const f = staticFile(path); if (f) return f; }
   const res = toPublic(await run(method, url, headers, body));
-  requests++;
+  if (method === 'POST' && !/^\/quan-tri\/(dang-nhap|dang-xuat)$/.test(path)) touched = true;
   if (method === 'POST') await persist(); // lưu xong mới trả lời, để đóng tab ngay cũng không mất
   else { clearTimeout(handle.t); handle.t = setTimeout(() => { queue = queue.then(persist, persist); }, 400); }
   return res;

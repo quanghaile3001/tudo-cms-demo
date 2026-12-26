@@ -2,6 +2,8 @@
 (() => {
   const BASE = new URL('.', document.currentScript.src).pathname, WEB = BASE + 'web';
   const inside = (p) => p === WEB || p.startsWith(WEB + '/');
+  // Mở riêng một trang bên trong (tab mới, link dán thẳng): đưa vào trang vỏ, vì chỉ ở đó mới chắc có PHP trả lời
+  if (window.parent === window) { location.replace(BASE + '?go=' + encodeURIComponent((location.pathname.slice(WEB.length) || '/') + location.search + location.hash)); return; }
   const framed = window.parent !== window, touch = matchMedia('(pointer:coarse)').matches;
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href]');
